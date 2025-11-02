@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Geospatial — SPAR Matrix + Integrated Agents</title>
+<style>
+  :root{
+    --bg1:#0A0F1A;
+    --bg2:#202A60;
+    --card:#0f1a3b;
+    --text:#EAF0FF;
+    --muted:#b8c3ff;
+    --accent:#00FFFF;
+    --ok:#00C78C;
+    --warn:#FFAA00;
+    --act:#7AA8FF;
+    --border:#3a4a86;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family: "Inter", Segoe UI, Arial, sans-serif;
+    color:var(--text);
+    background: linear-gradient(135deg,var(--bg1),var(--bg2));
+  }
+  header{
+    padding:24px 28px 12px;
+    border-bottom:1px solid var(--border);
+    position:relative;
+  }
+  h1{margin:0;font-size:28px;letter-spacing:.2px}
+  .subtitle{margin:6px 0 0;color:var(--muted);font-size:14px}
+  nav{
+    display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 0;
+  }
+  nav a{
+    color:#0AF; background:#0e1f4a; border:1px solid var(--border);
+    padding:8px 12px; border-radius:999px; text-decoration:none; font-size:13px;
+  }
+  main{padding:20px 20px 32px;}
+  section{
+    background:rgba(10,15,26,.35);
+    border:1px solid var(--border);
+    border-radius:18px;
+    padding:18px;
+    margin:16px auto;
+    max-width:1200px;
+  }
+  section h2{margin:0 0 8px;font-size:22px;color:var(--accent)}
+  section p.lead{margin:0 0 12px;color:#cfe1ff;font-size:14px}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 2px}
+  .btn{
+    background:#0e1f4a;border:1px solid var(--border);color:#cfe1ff;
+    padding:8px 12px;border-radius:10px;text-decoration:none;font-size:13px;
+  }
+  /* SPAR legend */
+  .legend span{display:inline-block;margin-right:12px;font-size:13px}
+  .legend span::before{content:"● ";font-size:14px}
+  /* Matrix table */
+  table{width:100%;border-collapse:separate;border-spacing:0 8px;margin-top:16px}
+  th,td{padding:10px 14px;text-align:left;border-radius:10px}
+  th{background:#141c3b;color:#b8c3ff;font-weight:600;font-size:14px}
+  td{background:#f9f9fb;color:#222;vertical-align:top}
+  tr td:first-child{background:#ecf0f8;font-weight:700;color:#111a40}
+  .sense{background:#e5f0ff;color:#004b8d}
+  .plan{background:#e6fff2;color:#006642}
+  .act{background:#fff4e5;color:#8a5200}
+  .reflect{background:#f1e9ff;color:#4a1c80}
+  .output{background:#ffe6ea;color:#7a0026}
+  .tools{background:#e8f4ff;color:#003a66}
+  /* Integrated agents diagram */
+  .canvas{background:rgba(10,15,26,.35);border:1px solid var(--border);border-radius:18px;padding:18px;position:relative;overflow:hidden}
+  .spar{display:flex;gap:10px;justify-content:center;margin:6px auto 16px;flex-wrap:wrap}
+  .phase{padding:8px 12px;border-radius:999px;font-weight:600;background:#0f234a;border:1px solid var(--border)}
+  .phase small{display:block;font-weight:400;color:#b9c6ff}
+  .grid{display:grid;grid-template-columns:1fr minmax(380px,540px) 1fr;gap:16px;align-items:start}
+  .col{display:grid;gap:12px}
+  .agent{background:#0f1a3b;border:1px solid var(--border);border-radius:16px;padding:12px;min-height:88px}
+  .agent h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center;gap:8px;color:#7AA8FF}
+  .agent p{margin:0;color:#cfe1ff;font-size:13px;line-height:1.35}
+  .core{background:linear-gradient(160deg,#0d1c48,#142a6b);border:1px solid #3c4f9a;border-radius:18px;padding:16px;text-align:center;position:relative;margin:0 auto;width:100%}
+  .core h3{margin:0;color:var(--accent);font-size:18px}
+  .core p{margin:6px 0 0;color:#cfe1ff;font-size:13px}
+  .badge{display:inline-block;margin:8px 6px 0;padding:6px 10px;border-radius:999px;border:1px solid #3a4a86;background:#0e1f4a;font-size:12px;color:#cfe1ff}
+  svg.wires{position:absolute;inset:0;pointer-events:none}
+  /* print */
+  @media print{
+    nav,.btns{display:none}
+    body{background:#fff;color:#000}
+    section{border:none;background:#fff}
+    table th,table td{border:1px solid #ccc;border-radius:0}
+  }
+  /* responsive */
+  @media(max-width:980px){.grid{grid-template-columns:1fr}.core{order:-1;margin-bottom:12px}}.core{background:linear-gradient(160deg,#0d1c48,#142a6b);border:1px solid #3c4f9a;border-radius:18px;padding:16px;text-align:center;position:relative;margin:0 auto;width:100%}}
+    .core{background:linear-gradient(160deg,#0d1c48,#142a6b);border:1px solid #3c4f9a;border-radius:18px;padding:16px;text-align:center;position:relative;margin:0 auto;width:100%}
+  }
+  .note{background:#0e1f4a;border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin:8px 0 12px;color:#cfe1ff;font-size:13px}
+  .note b{color:#9ec2ff}
+  .domainhdr{background:#14234f;color:#e0e9ff;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .domainhdr th{padding:10px 14px;border-radius:10px;border:1px solid var(--border);text-align:left}
+  .agentcell{font-weight:700;color:#111a40;background:#ecf0f8}
+  .matrix ul{margin:0;padding-left:18px}
+  .matrix li{margin:2px 0}
+  /* Layout: Agents & Sidebar */
+  .agents-wrap{display:block;width:100%;max-width:1400px;margin:16px auto;padding:0 16px;}
+  
+  
+  
+  
+  
+  @media(max-width:1060px){
+    .agents-wrap{display:block;width:100%;max-width:1400px;margin:16px auto;padding:0 16px;}
+    
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Agentic Geospatial — SPAR Matrix + Integrated Agents</h1>
+  <nav>
+    <a href="#matrix">SPAR Matrix</a>
+    <a href="#agents">Integrated Agents</a>
+    <a href="#" onclick="window.print();return false;">Print / Save PDF</a>
+  </nav>
+  <div style="position:absolute;top:18px;right:28px;font-size:14px;color:#b8c3ff;">
+    <b>Aduri Sreenivas</b>, MicroCenter Gulf
+  </div>
+</header>
+
+<main>
+  <!-- Section 1: Matrix -->
+  <section id="matrix">
+    <h2>Agentic Geospatial — SPAR Matrix of Domain-Specific Agents and Results</h2>
+    <p class="lead">Each domain mapped to <b>Sense → Plan → Act → Reflect → Output → Technology &amp; Tools</b>. Tools include GIS and <b>Agentic AI</b> (LLMs, orchestration, knowledge graph).</p>
+    <div class="legend">
+      <span style="color:#0072FF;">● Sense</span>
+      <span style="color:#00C78C;">● Plan</span>
+      <span style="color:#FFAA00;">● Act</span>
+      <span style="color:#B57FFF;">● Reflect</span>
+      <span style="color:#FF5572;">● Output / Result</span>
+      <span style="color:#0090FF;">● Technology &amp; Tools</span>
+    </div>
+
+    <table class="matrix">
+      <tr>
+        <th>Agent</th>
+        <th>Sense</th>
+        <th>Plan</th>
+        <th>Act</th>
+        <th>Reflect</th>
+        <th>Output / Result</th>
+        <th>Technology &amp; Tools</th>
+      </tr>
+
+      <!-- Urban Planning & Development -->
+      <tr class="domainhdr"><th colspan="7">Domain: Urban Planning &amp; Development</th></tr>
+      <tr>
+        <td class="agentcell">🏙️ Urban Planning Agent</td>
+        <td class="sense"><ul>
+          <li>Ingest BIM/IFC, zoning layers, site drawings</li>
+          <li>Index by‑laws and design briefs</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Reason over land‑use, height &amp; density rules</li>
+          <li>Identify constraints: setbacks, FAR, frontage</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Run spatial validation &amp; overlays</li>
+          <li>Draft recommendations and alternatives</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Log exceptions and clarify ambiguous rules</li>
+          <li>Tune prompts/rules</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Zoning conformance summary</li>
+          <li>Policy‑linked notes</li>
+        </ul></td>
+        <td class="tools">ArcGIS Pro • ArcGIS Knowledge • ArcGIS API for Python • ArcPy • LangChain/LangGraph • LLMs • FastAPI • Workflow Manager</td>
+      </tr>
+
+      <!-- Building Permit -->
+      <tr class="domainhdr"><th colspan="7">Domain: Building Permit System</th></tr>
+      <tr>
+        <td class="agentcell">🏗️ Building Permit Agent</td>
+        <td class="sense"><ul>
+          <li>Read IFC/BIM submissions &amp; drawings via APIs</li>
+          <li>Reference zoning maps and code clauses</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Reason over rules: setbacks, heights, FAR/coverage</li>
+          <li>Check occupancy, parking, structural notes</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Run geoprocessing &amp; geometric checks</li>
+          <li>Prepare inspection plan &amp; condition list</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Record outcomes &amp; audit trail</li>
+          <li>Refine prompts/rules from exceptions</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Compliance summary</li>
+          <li>Policy‑linked report &amp; evidence pack</li>
+        </ul></td>
+        <td class="tools">ArcGIS Pro • ArcGIS Urban • ArcGIS Knowledge • Workflow Manager • GeoAnalytics/ModelBuilder • LangChain • LLMs • FastAPI</td>
+      </tr>
+
+      <!-- Street Digging Permit -->
+      <tr class="domainhdr"><th colspan="7">Domain: Street Digging Permit System</th></tr>
+      <tr>
+        <td class="agentcell">🚧 Street Digging Permit Agent</td>
+        <td class="sense"><ul>
+          <li>Load utility corridors, road centerlines, as‑builts</li>
+          <li>Read traffic plans &amp; permitted windows</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Cross‑utility NOC/clash reasoning</li>
+          <li>Plan diversions &amp; reinstatement methods</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Coordinate approvals &amp; schedule inspections</li>
+          <li>Capture trench/surface works with geo‑photos</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Track SLA &amp; pavement condition updates</li>
+          <li>Feedback to reinstatement standards</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Approved corridor works</li>
+          <li>Reinstatement certificate &amp; close‑out report</li>
+        </ul></td>
+        <td class="tools">ArcGIS Utility Network • Roads &amp; Highways (if used) • ArcGIS Knowledge • Workflow Manager • Field Maps/Survey123 • LangChain • LLMs • FastAPI</td>
+      </tr>
+
+      <!-- Survey & Land Registry -->
+      <tr class="domainhdr"><th colspan="7">Domain: Survey &amp; Land Registry</th></tr>
+      <tr>
+        <td class="agentcell">🏠 Land Registry Agent</td>
+        <td class="sense"><ul>
+          <li>Parcels, surveys, titles &amp; encumbrances</li>
+          <li>Registry tables and lineage</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Boundary &amp; ownership consistency checks</li>
+          <li>Graph reasoning across parcel–survey–title</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Propose geometry/record adjustments</li>
+          <li>Generate review tasks</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Store audit trails</li>
+          <li>Learn from adjudication outcomes</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Validated registry consistency</li>
+          <li>Traceable correction proposals</li>
+        </ul></td>
+        <td class="tools">ArcGIS Parcel Fabric • ArcGIS Knowledge • ArcGIS Pro Survey tools • GeoAnalytics • LangChain • LLMs • FastAPI</td>
+      </tr>
+
+      <!-- Environmental Works -->
+      <tr class="domainhdr"><th colspan="7">Domain: Environmental Works</th></tr>
+      <tr>
+        <td class="agentcell">🌿 Environmental Works Agent</td>
+        <td class="sense"><ul>
+          <li>Satellite imagery &amp; environmental sensors</li>
+          <li>EIA datasets &amp; protected areas</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Impact scoring &amp; sensitivity models</li>
+          <li>Policy threshold interpretation</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Alerts &amp; mitigation recommendations</li>
+          <li>Route cases to enforcement</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Calibrate rules from field results</li>
+          <li>Update monitoring priorities</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Mitigation action list</li>
+          <li>Regulatory compliance dashboard</li>
+        </ul></td>
+        <td class="tools">ArcGIS Image/Analyst • Deep Learning Studio • ArcGIS Knowledge • ArcGIS Velocity • RAG (LangChain) • LLMs</td>
+      </tr>
+
+      <!-- Public Buildings & Facilities -->
+      <tr class="domainhdr"><th colspan="7">Domain: Public Buildings &amp; Facilities</th></tr>
+      <tr>
+        <td class="agentcell">🏫 Facilities Agent</td>
+        <td class="sense"><ul>
+          <li>BMS/IoT telemetry and facility inventories</li>
+          <li>Work orders &amp; floor plans</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Asset health scoring</li>
+          <li>Preventive schedules &amp; CAPEX options</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Issue work orders</li>
+          <li>Schedule inspections</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Update lifecycle status</li>
+          <li>Track KPIs</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Higher uptime</li>
+          <li>Safety compliance dashboards</li>
+        </ul></td>
+        <td class="tools">ArcGIS Indoors • Field Maps • Workflow Manager • ArcGIS Knowledge • ArcGIS Dashboards</td>
+      </tr>
+
+      <!-- Remote Sensing & EO (Change Detection Agent mapping) -->
+      <tr class="domainhdr"><th colspan="7">Domain: Remote Sensing &amp; Earth Observation</th></tr>
+      <tr>
+        <td class="agentcell">🛰️ Change Detection Agent</td>
+        <td class="sense"><ul>
+          <li>Drone imagery, LiDAR, satellite feeds</li>
+          <li>Task AOIs and capture plans</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Select change/classification strategy</li>
+          <li>Define legal cross‑checks (permits, variances)</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Generate orthos/point clouds; run segmentation</li>
+          <li>Create change footprints &amp; measurements</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Calibrate thresholds &amp; prompts</li>
+          <li>Improve evidence generation</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Change maps &amp; footprints</li>
+          <li>Evidence packs with lineage</li>
+        </ul></td>
+        <td class="tools">Drone2Map • ArcGIS Pro (Image/3D) • ArcGIS Image • Deep Learning (U‑Net, RandLA‑Net) • ArcGIS Knowledge • ArcGIS API for Python • LangChain • LLMs</td>
+      </tr>
+
+      <!-- Municipality -->
+      <tr class="domainhdr"><th colspan="7">Domain: Municipality</th></tr>
+      <tr>
+        <td class="agentcell">🏛️ Municipal Service Agent</td>
+        <td class="sense"><ul>
+          <li>Permit data, complaints, work orders</li>
+          <li>Open data &amp; service KPIs</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Service‑demand &amp; priority analysis</li>
+          <li>Policy alignment checks</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Automate inspections &amp; scheduling</li>
+          <li>Dispatch maintenance</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Learn from outcomes</li>
+          <li>Update SOPs</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Improved service delivery</li>
+          <li>Performance dashboards</li>
+        </ul></td>
+        <td class="tools">ArcGIS Hub • Workflow Manager • ArcGIS Velocity • ArcGIS Knowledge • LangChain Agents • LLMs • FastAPI</td>
+      </tr>
+
+      <!-- Natural Resources -->
+      <tr class="domainhdr"><th colspan="7">Domain: Natural Resources</th></tr>
+      <tr>
+        <td class="agentcell">🌳 Resources Agent</td>
+        <td class="sense"><ul>
+          <li>Remote sensing time series</li>
+          <li>Field observations &amp; inventories</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Condition &amp; sustainability assessments</li>
+          <li>Trend analysis</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Trigger conservation/restoration actions</li>
+          <li>Allocate resources</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Evaluate effectiveness</li>
+          <li>Adjust indicators</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Sustainability metrics</li>
+          <li>Priority maps</li>
+        </ul></td>
+        <td class="tools">Survey123 • ArcGIS Velocity • ArcGIS Knowledge • Time‑series GeoAI • LangGraph planners • LLMs</td>
+      </tr>
+
+      <!-- Real Estate -->
+      <tr class="domainhdr"><th colspan="7">Domain: Real Estate</th></tr>
+      <tr>
+        <td class="agentcell">🏢 Real Estate Agent</td>
+        <td class="sense"><ul>
+          <li>Property, valuation, zoning, registry data</li>
+          <li>Transactions &amp; comps</li>
+        </ul></td>
+        <td class="plan"><ul>
+          <li>Market trends &amp; demand signals</li>
+          <li>Zoning &amp; compliance checks</li>
+        </ul></td>
+        <td class="act"><ul>
+          <li>Automate valuation &amp; verification</li>
+          <li>Generate investor/permit briefs</li>
+        </ul></td>
+        <td class="reflect"><ul>
+          <li>Update pricing models</li>
+          <li>Refine feature weights</li>
+        </ul></td>
+        <td class="output"><ul>
+          <li>Up‑to‑date market intelligence</li>
+          <li>Transparent reports</li>
+        </ul></td>
+        <td class="tools">ArcGIS Urban • ArcGIS Dashboards • ArcGIS Knowledge • GeoAnalytics • LangChain • LLMs • FastAPI</td>
+      </tr>
+    </table>
+  </section>
+
+  <!-- Section 2: Integrated Agents -->
+  
+</main>
+</body>
+</html>
